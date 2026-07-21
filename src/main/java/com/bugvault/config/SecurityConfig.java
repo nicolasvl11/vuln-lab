@@ -3,11 +3,11 @@ package com.bugvault.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -30,14 +30,21 @@ public class SecurityConfig {
      *   Spring Security default headers applied:
      *   X-Frame-Options: DENY, X-Content-Type-Options: nosniff,
      *   Cache-Control: no-cache, no-store, must-revalidate, etc.
+     *
+     * V4 — httpBasic auth is required only for /notes/{id} (single-note view), so the
+     * app knows "who is asking" for the IDOR check in NoteController. Everything else
+     * (list, search, files, export, actuator) stays open to match the existing surface.
      */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.GET, "/notes", "/notes/search").permitAll()
+                        .requestMatchers("/notes", "/notes/**").authenticated()
+                        .anyRequest().permitAll())
                 .formLogin(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable);
+                .httpBasic(Customizer.withDefaults());
 
         if (vulnFlags.isMisconfig()) {
             // VULNERABLE: strip all default security headers
@@ -51,11 +58,5 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
-    }
-
-    // Stub replaced by real UserService in Phase 2.
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return username -> { throw new UsernameNotFoundException(username); };
     }
 }

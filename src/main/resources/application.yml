@@ -10,7 +10,6 @@ spring:
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
   flyway:
     enabled: true
@@ -46,8 +45,11 @@ vuln:
 # V7: hardcoded secret in config (deliberate misconfig)
 app:
   upload-dir: ${java.io.tmpdir}/bugvault-uploads
+  export-dir: ${java.io.tmpdir}/bugvault-exports
+    # V7: hardcoded secret, exposed via the open /actuator/env endpoint.
+    # (Must be >= 32 bytes for HS256; still deliberately checked into source.)
   jwt:
-    secret: "bugvault-secret-changeme"
+    secret: "bugvault-super-secret-key-change-me-1234"
     expiration-ms: 86400000
 
 logging:

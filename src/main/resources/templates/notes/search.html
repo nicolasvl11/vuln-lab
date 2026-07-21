@@ -3,39 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <title>BugVault — Search</title>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<h1>BugVault</h1>
+<header class="topbar">
+    <a class="brand" href="/notes">Bug<span>Vault</span></a>
+    <nav>
+        <a href="/notes">Notes</a>
+        <a href="/notes/new">New note</a>
+        <a href="/swagger-ui.html">API</a>
+    </nav>
+</header>
 
-<form method="get" action="/notes/search">
-    <input type="text" name="q" th:value="${searchQuery}" placeholder="Search notes...">
-    <button type="submit">Search</button>
-</form>
+<main class="container">
+    <h1>Search</h1>
 
-<!--
-  V5 — Reflected XSS (CWE-79)
-  VULNERABLE: th:utext renders searchQuery as raw HTML — script tags execute
-  SECURE:     th:text HTML-escapes the output — script tags display as text
--->
-<div th:if="${not #strings.isEmpty(searchQuery)}">
-    <p>
+    <form class="search" method="get" action="/notes/search">
+        <input type="text" name="q" th:value="${searchQuery}" placeholder="Search notes...">
+        <button type="submit">Search</button>
+    </form>
+
+    <!--
+      V5 — Reflected XSS (CWE-79)
+      VULNERABLE: th:utext renders searchQuery as raw HTML — script tags execute
+      SECURE:     th:text HTML-escapes the output — script tags display as text
+    -->
+    <div th:if="${not #strings.isEmpty(searchQuery)}" class="meta">
         <span>Results for: </span>
         <!-- VULNERABLE path: th:utext = unescaped HTML -->
         <strong th:if="${vulnXss}" th:utext="${searchQuery}"></strong>
         <!-- SECURE path: th:text = HTML-escaped -->
         <strong th:unless="${vulnXss}" th:text="${searchQuery}"></strong>
-    </p>
-</div>
+    </div>
 
-<ul>
-    <li th:each="note : ${notes}">
-        <a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Note title</a>
-    </li>
-    <li th:if="${#lists.isEmpty(notes)} and ${not #strings.isEmpty(searchQuery)}">
-        No results found.
-    </li>
-</ul>
+    <ul class="notes">
+        <li th:each="note : ${notes}">
+            <a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Note title</a>
+        </li>
+        <li th:if="${#lists.isEmpty(notes)} and ${not #strings.isEmpty(searchQuery)}">
+            No results found.
+        </li>
+    </ul>
 
-<p><a href="/notes">Back to all notes</a></p>
+    <p><a class="back" href="/notes">← Back to all notes</a></p>
+</main>
 </body>
 </html>

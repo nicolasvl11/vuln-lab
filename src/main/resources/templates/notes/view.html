@@ -3,29 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="${note.title}">Note</title>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<a href="/notes">Back</a>
+<header class="topbar">
+    <a class="brand" href="/notes">Bug<span>Vault</span></a>
+    <nav>
+        <a href="/notes">Notes</a>
+        <a href="/notes/new">New note</a>
+        <a href="/swagger-ui.html">API</a>
+    </nav>
+</header>
 
-<!--
-  V5 — Stored XSS (CWE-79)
-  VULNERABLE: th:utext renders note title/body as raw HTML
-  SECURE:     th:text escapes all HTML entities before rendering
--->
+<main class="container">
+    <!--
+      V5 — Stored XSS (CWE-79)
+      VULNERABLE: th:utext renders note title/body as raw HTML
+      SECURE:     th:text escapes all HTML entities before rendering
+    -->
 
-<!-- VULNERABLE: title rendered unescaped -->
-<h1 th:if="${vulnXss}" th:utext="${note.title}"></h1>
-<!-- SECURE: title HTML-escaped -->
-<h1 th:unless="${vulnXss}" th:text="${note.title}"></h1>
+    <!-- VULNERABLE: title rendered unescaped -->
+    <h1 th:if="${vulnXss}" th:utext="${note.title}"></h1>
+    <!-- SECURE: title HTML-escaped -->
+    <h1 th:unless="${vulnXss}" th:text="${note.title}"></h1>
 
-<p>
-    <small>By <span th:text="${note.owner.username}">user</span>
-    &middot; <span th:text="${note.visibility}">PRIVATE</span></small>
-</p>
+    <p class="meta">
+        By <span th:text="${note.owner.username}">user</span>
+        &middot; <span th:text="${note.visibility}">PRIVATE</span>
+    </p>
 
-<!-- VULNERABLE: body rendered unescaped -->
-<div th:if="${vulnXss}" th:utext="${note.body}"></div>
-<!-- SECURE: body HTML-escaped -->
-<div th:unless="${vulnXss}" th:text="${note.body}"></div>
+    <div class="note-body">
+        <!-- VULNERABLE: body rendered unescaped -->
+        <div th:if="${vulnXss}" th:utext="${note.body}"></div>
+        <!-- SECURE: body HTML-escaped -->
+        <div th:unless="${vulnXss}" th:text="${note.body}"></div>
+    </div>
+
+    <p style="margin-top:1.25rem"><a class="back" href="/notes">← Back</a></p>
+</main>
 </body>
 </html>

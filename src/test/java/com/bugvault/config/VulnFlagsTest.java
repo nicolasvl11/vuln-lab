@@ -51,4 +51,23 @@ class VulnFlagsTest {
         flags.setMode("SECURE");
         assertThat(flags.isSecureMode()).isTrue();
     }
+
+    @Test
+    void secureMode_forcesEveryVulnOff_despiteFlagsBeingTrue() {
+        VulnFlags flags = new VulnFlags();
+        // all individual flags default true, but mode overrides them
+        flags.setMode("secure");
+
+        assertThat(flags.isSqli()).isFalse();
+        assertThat(flags.isCommandInjection()).isFalse();
+        assertThat(flags.isPathTraversal()).isFalse();
+        assertThat(flags.isIdor()).isFalse();
+        assertThat(flags.isXss()).isFalse();
+        assertThat(flags.isDeserialization()).isFalse();
+        assertThat(flags.isMisconfig()).isFalse();
+        assertThat(flags.isJwtNone()).isFalse();
+
+        // raw configured values remain readable for diagnostics
+        assertThat(flags.getSqliFlag()).isTrue();
+    }
 }

@@ -3,21 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <title>BugVault — Notes</title>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-<h1>BugVault — Public Notes</h1>
+<header class="topbar">
+    <a class="brand" href="/notes">Bug<span>Vault</span></a>
+    <nav>
+        <a href="/notes">Notes</a>
+        <a href="/notes/new">New note</a>
+        <a href="/swagger-ui.html">API</a>
+    </nav>
+</header>
 
-<form method="get" action="/notes/search">
-    <input type="text" name="q" placeholder="Search notes...">
-    <button type="submit">Search</button>
-</form>
+<main class="container">
+    <h1>Public Notes</h1>
 
-<ul>
-    <li th:each="note : ${notes}">
-        <a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Note title</a>
-        <small th:text="${'by ' + note.owner.username}"></small>
-    </li>
-    <li th:if="${#lists.isEmpty(notes)}">No public notes yet.</li>
-</ul>
+    <form class="search" method="get" action="/notes/search">
+        <input type="text" name="q" placeholder="Search notes...">
+        <button type="submit">Search</button>
+    </form>
+
+    <ul class="notes">
+        <li th:each="note : ${notes}">
+            <a th:href="@{/notes/{id}(id=${note.id})}" th:text="${note.title}">Note title</a>
+            <small th:text="${'by ' + note.owner.username}"></small>
+        </li>
+        <li th:if="${#lists.isEmpty(notes)}">No public notes yet.</li>
+    </ul>
+</main>
 </body>
 </html>

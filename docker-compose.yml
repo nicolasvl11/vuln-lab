@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: bugvault
       POSTGRES_PASSWORD: bugvault
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - bugvault_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,16 +20,28 @@ services:
     build: .
     container_name: bugvault-app
     ports:
-      - "8080:8080"
+      # Bound to loopback only — this app is deliberately vulnerable, never expose it on a network.
+      - "127.0.0.1:8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/bugvault
       SPRING_DATASOURCE_USERNAME: bugvault
       SPRING_DATASOURCE_PASSWORD: bugvault
+      # Master switch + per-vuln flags, forwarded from the host env (defaults keep
+      # the app fully vulnerable). Examples:
+      #   VULN_MODE=secure docker compose up app        # harden everything
+      #   VULN_SQLI=false  docker compose up app        # disable one vuln
+      VULN_MODE: ${VULN_MODE:-vulnerable}
+      VULN_SQLI: ${VULN_SQLI:-true}
+      VULN_COMMAND_INJECTION: ${VULN_COMMAND_INJECTION:-true}
+      VULN_PATH_TRAVERSAL: ${VULN_PATH_TRAVERSAL:-true}
+      VULN_IDOR: ${VULN_IDOR:-true}
+      VULN_XSS: ${VULN_XSS:-true}
+      VULN_DESERIALIZATION: ${VULN_DESERIALIZATION:-true}
+      VULN_MISCONFIG: ${VULN_MISCONFIG:-true}
+      VULN_JWT_NONE: ${VULN_JWT_NONE:-true}
     depends_on:
       db:
         condition: service_healthy
-    # Override individual vuln flags at runtime:
-    # VULN_SQLI=false VULN_IDOR=false docker compose up app
 
 volumes:
   bugvault_data:

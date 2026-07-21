@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>BugVault — New Note</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/notes">Bug<span>Vault</span></a>
+    <nav>
+        <a href="/notes">Notes</a>
+        <a href="/notes/new">New note</a>
+        <a href="/swagger-ui.html">API</a>
+    </nav>
+</header>
+
+<main class="container">
+    <h1>New Note</h1>
+
+    <form method="post" action="/notes">
+        <label for="title">Title
+            <input id="title" type="text" name="title" required>
+        </label>
+        <label for="body">Body
+            <textarea id="body" name="body" rows="5"></textarea>
+        </label>
+        <label for="visibility">Visibility
+            <select id="visibility" name="visibility">
+                <option value="PRIVATE">PRIVATE</option>
+                <option value="PUBLIC">PUBLIC</option>
+            </select>
+        </label>
+        <button type="submit">Create</button>
+    </form>
+
+    <p style="margin-top:1.25rem"><a class="back" href="/notes">← Back to all notes</a></p>
+</main>
+</body>
+</html>

@@ -15,13 +15,13 @@ Part of the [vuln-lab](https://github.com/nicolasvl11/vuln-lab) project.
 
 | # | Vulnerability | OWASP 2021 | CWE | Endpoint | Status |
 |---|--------------|-----------|-----|---------|--------|
-| V1 | SQL Injection | A03 | CWE-89 | `GET /api/notes/search?q=` | Phase 2 |
-| V2 | OS Command Injection | A03 | CWE-78 | `POST /api/export` | Phase 2 |
-| V3 | Path Traversal | A01 | CWE-22 | `GET /api/files/download?name=` | Phase 1 |
-| V4 | IDOR / Broken Object-Level Auth | A01 | CWE-639 | `GET /api/notes/{id}` | Phase 2 |
-| V5 | Reflected + Stored XSS | A03 | CWE-79 | Note title/body rendering | Phase 1 |
+| V1 | SQL Injection | A03 | CWE-89 | `GET /notes/search?q=` | Phase 2 ✅ |
+| V2 | OS Command Injection | A03 | CWE-78 | `GET /api/notes/{id}/export?filename=` | Phase 2 ✅ |
+| V3 | Path Traversal | A01 | CWE-22 | `GET /api/files/download?name=` | Phase 1 ✅ |
+| V4 | IDOR / Broken Object-Level Auth | A01 | CWE-639 | `GET /notes/{id}` | Phase 2 ✅ |
+| V5 | Reflected + Stored XSS | A03 | CWE-79 | Note title/body rendering | Phase 1 ✅ |
 | V6 | Insecure Deserialization | A08 | CWE-502 | `POST /api/import` | Phase 3 |
-| V7 | Security Misconfiguration | A05/A02 | CWE-200 | `/actuator/*` + hardcoded secret | Phase 1 |
+| V7 | Security Misconfiguration | A05/A02 | CWE-200 | `/actuator/*` + hardcoded secret | Phase 1 ✅ |
 | V8 | Broken JWT Authentication | A07 | CWE-287 | `POST /api/auth/login` | Phase 3 |
 
 ---
@@ -34,7 +34,7 @@ cd vuln-lab/vuln-app
 docker compose up
 ```
 
-App runs at `http://localhost:8080`. API docs at `/swagger-ui.html` (added in Phase 2).
+App runs at `http://localhost:8080`. Interactive API docs at `http://localhost:8080/swagger-ui.html`.
 
 ## Feature Flags
 
@@ -108,15 +108,18 @@ src/main/java/com/bugvault/
 
 ---
 
-## Test Credentials (added in Phase 2)
+## Test Credentials
+
+Seeded programmatically at startup by `DataSeeder` (BCrypt-encoded, no hardcoded hashes).
 
 | User | Password | Role |
 |------|----------|------|
 | alice | alice123 | USER |
-| bob | bob456 | USER |
-| admin | admin789 | ADMIN |
+| bob | bob123 | USER |
+| admin | admin123 | ADMIN |
 
-Bob has private notes that alice should not be able to read — the IDOR demo scenario.
+Both alice and bob own a PRIVATE note the other should not be able to read — the IDOR (V4) demo scenario.
+The `admin` role is the target for the JWT `alg:none` privilege-escalation demo (V8).
 
 ---
 
