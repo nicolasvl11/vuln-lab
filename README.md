@@ -20,9 +20,9 @@ Part of the [vuln-lab](https://github.com/nicolasvl11/vuln-lab) project.
 | V3 | Path Traversal | A01 | CWE-22 | `GET /api/files/download?name=` | Phase 1 ✅ |
 | V4 | IDOR / Broken Object-Level Auth | A01 | CWE-639 | `GET /notes/{id}` | Phase 2 ✅ |
 | V5 | Reflected + Stored XSS | A03 | CWE-79 | Note title/body rendering | Phase 1 ✅ |
-| V6 | Insecure Deserialization | A08 | CWE-502 | `POST /api/import` | Phase 3 |
+| V6 | Insecure Deserialization | A08 | CWE-502 | `POST /api/import` | Phase 3 ✅ |
 | V7 | Security Misconfiguration | A05/A02 | CWE-200 | `/actuator/*` + hardcoded secret | Phase 1 ✅ |
-| V8 | Broken JWT Authentication | A07 | CWE-287 | `POST /api/auth/login` | Phase 3 |
+| V8 | Broken JWT Authentication | A07 | CWE-287 | `POST /api/auth/login` | Phase 3 ✅ |
 
 ---
 
