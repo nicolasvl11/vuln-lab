@@ -73,6 +73,8 @@ curl http://localhost:8080/api/_vuln/flags
 
 ## Example: forging an admin token (V8)
 
+This is one example. The [exploit guide](docs/exploits.md) has a request for each of the 8 vulnerabilities.
+
 This token has no signature. Its header is `{"alg":"none"}` and its payload is `{"sub":"attacker","role":"ADMIN"}`. The user `attacker` does not exist in the database.
 
 ```bash
