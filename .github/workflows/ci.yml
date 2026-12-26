@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run tests
+        run: ./mvnw -B test
+
+      - name: Upload Surefire reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+
+  dast:
+    name: dast (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [vulnerable, secure]
+    env:
+      VULN_MODE: ${{ matrix.mode }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Start the app
+        run: docker compose up --build -d
+
+      - name: Wait for the app
+        run: |
+          # Ready when the API answers and reports the mode under test.
+          deadline=$((SECONDS + 120))
+          until curl -fsS --max-time 5 http://localhost:8080/api/_vuln/flags 2>/dev/null \
+              | grep -q "\"mode\":\"$VULN_MODE\""; do
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "The app was not ready in $VULN_MODE mode after 120 seconds."
+              exit 1
+            fi
+            sleep 2
+          done
+
+      - name: Download the scanner
+        uses: actions/checkout@v7
+        with:
+          repository: nicolasvl11/sast-scanner-py
+          ref: b3586b3a5680c9e1793aef98e6df962ef28c332f
+          path: sast-scanner-py
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Run the DAST scan
+        working-directory: sast-scanner-py
+        env:
+          # Demo credential, already public in the README. The IDOR probe needs it.
+          DAST_PASSWORD: alice123
+        run: |
+          mkdir -p ../dast-results
+          # Exit code 1 only means there are findings. The next step judges the result.
+          python cli.py dast http://localhost:8080 --format json \
+            --output ../dast-results/report.json || [ "$?" -eq 1 ]
+          # The JSON omits probe errors, so a console run records each probe's status.
+          python cli.py dast http://localhost:8080 --format console \
+            2> ../dast-results/probe-status.log || [ "$?" -eq 1 ]
+          cat ../dast-results/probe-status.log
+
+      - name: Check the DAST results
+        run: >
+          python .github/scripts/check_dast.py "$VULN_MODE"
+          dast-results/report.json dast-results/probe-status.log
+
+      - name: Upload the DAST report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dast-report-${{ matrix.mode }}
+          path: dast-results/
+          if-no-files-found: warn
+
+      - name: Save container logs
+        if: failure()
+        run: docker compose logs --no-color > docker-compose.log
+
+      - name: Upload container logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: docker-logs-${{ matrix.mode }}
+          path: docker-compose.log
+
+      - name: Stop the app
+        if: always()
+        run: docker compose down -v

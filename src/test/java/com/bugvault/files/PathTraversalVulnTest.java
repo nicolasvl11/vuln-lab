@@ -4,6 +4,8 @@ import com.bugvault.config.VulnFlags;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
@@ -80,7 +82,9 @@ class PathTraversalVulnTest {
                     .hasMessageContaining("Path traversal");
         }
 
+        // On Linux a backslash is a valid file name character, not a path separator.
         @Test
+        @EnabledOnOs(OS.WINDOWS)
         void windowsTraversal_blocked() {
             assertThatThrownBy(() -> service.resolveFilePath("..\\..\\windows\\system32\\drivers\\etc\\hosts"))
                     .isInstanceOf(SecurityException.class);
